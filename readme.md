@@ -47,18 +47,18 @@ You can find your chip or processor in the Apple menu → About This Mac. Place 
 
 ```sh
 # Inspect the original app, then create a named copy.
-./build/app-clone inspect /Applications/WeChat.app
-./build/app-clone clone /Applications/WeChat.app --name wechat-work
+./build/app-clone inspect /Applications/ExampleApp.app
+./build/app-clone clone /Applications/ExampleApp.app --name example-app-work
 
 # List full paths, then manage a clone by its path (Finder drag-and-drop works).
 ./build/app-clone list
 ./build/app-clone open
-./build/app-clone open ~/Applications/app-clone/wechat-work.app
-./build/app-clone icon ~/Applications/app-clone/wechat-work.app ~/Pictures/work.png
-./build/app-clone rename ~/Applications/app-clone/wechat-work.app wechat-personal
-./build/app-clone verify ~/Applications/app-clone/wechat-personal.app
+./build/app-clone open ~/Applications/app-clone/example-app-work.app
+./build/app-clone icon ~/Applications/app-clone/example-app-work.app ~/Pictures/work.png
+./build/app-clone rename ~/Applications/app-clone/example-app-work.app example-app-personal
+./build/app-clone verify ~/Applications/app-clone/example-app-personal.app
 ./build/app-clone stats
-./build/app-clone remove ~/Applications/app-clone/wechat-personal.app
+./build/app-clone remove ~/Applications/app-clone/example-app-personal.app
 ```
 
 | Command | Purpose |
@@ -88,14 +88,14 @@ Create a clone with `clone` first, then configure that managed copy:
 
 ```sh
 ./build/app-clone env --lang en
-./build/app-clone env ~/Applications/app-clone/wechat-work.app \
-  --data-dir "$HOME/Library/Application Support/app-clone/data/wechat-work" \
+./build/app-clone env ~/Applications/app-clone/example-app-work.app \
+  --data-dir "$HOME/Library/Application Support/app-clone/data/example-app-work" \
   --proxy http://127.0.0.1:7890 \
   --locale zh_CN.UTF-8
 
 # Read the current settings, or remove them while keeping user data.
-./build/app-clone env ~/Applications/app-clone/wechat-work.app
-./build/app-clone env ~/Applications/app-clone/wechat-work.app --reset
+./build/app-clone env ~/Applications/app-clone/example-app-work.app
+./build/app-clone env ~/Applications/app-clone/example-app-work.app --reset
 ```
 
 Options can be used separately; omitted settings are preserved. `--data-dir` creates `home` and `tmp` subdirectories and sets `HOME` and `TMPDIR`. `--proxy` sets `HTTP_PROXY` and `HTTPS_PROXY`; only HTTP/HTTPS proxy URLs are supported. `--locale` sets `LANG` and `LC_ALL`, while `--lang` controls the CLI's own output. `--json` returns the clone record, including `environment` when enabled.
@@ -103,8 +103,8 @@ Options can be used separately; omitted settings are preserved. `--data-dir` cre
 Use `--app-language` to give each clone its own interface language, independently of `--locale`:
 
 ```sh
-./build/app-clone env ~/Applications/app-clone/wechat-work.app --app-language zh-CN
-./build/app-clone env ~/Applications/app-clone/wechat-personal.app --app-language en
+./build/app-clone env ~/Applications/app-clone/example-app-work.app --app-language zh-CN
+./build/app-clone env ~/Applications/app-clone/example-app-personal.app --app-language en
 ```
 
 The library sets `AppleLanguages` in the process's temporary argument domain at launch, without writing app or system preferences. The setting is stored as `environment.appLanguage` and reapplied each launch until changed or reset. Explicit launch arguments such as `open -a <clone.app> --args -AppleLanguages '(ja)'` take priority. The app must include the requested translation and honor macOS language preferences. Initialization runs before `main()`; code in other libraries or Objective-C initializers may have already cached a language.
@@ -154,7 +154,7 @@ The core copies the source into staging, assigns the clone identity and name, ap
 
 `clone` / `create` do not support system apps such as Maps, Finder, and Safari. Before creating a workspace or copying files, the tool resolves symlinks and rejects apps whose real path is under `/System` or `/Library/Apple/System`, or whose bundle directory or main executable carries the `restricted` system-protection flag. The error is "Cloning system apps is not supported", with JSON code `unsupported_system_app`. `inspect` can still read system app metadata. A `com.apple.*` Bundle ID alone does not trigger rejection.
 
-The shared preflight also rejects the native Telegram Mac client (`ru.keepcoder.Telegram`), Lark (`com.larksuite.larkApp`), and Feishu (`com.electron.lark`) (all return `blocked_application`), iPhone/iPad and iOS simulator apps (`unsupported_ios_app`), and Electron apps, including renamed frameworks (`unsupported_electron_app`). Electron detection only reports unsupported apps; it does not implement cloning compatibility.
+The shared preflight also rejects the native Telegram Mac client (`ru.keepcoder.Telegram`) and two other desktop clients on the denylist with `blocked_application`. It also rejects iPhone/iPad and iOS simulator apps (`unsupported_ios_app`) and Electron apps, including renamed frameworks (`unsupported_electron_app`). Electron detection only reports unsupported apps; it does not implement cloning compatibility.
 
 Apps exceeding 5 GB (5,000,000,000 bytes) are rejected with `application_too_large`. Available destination space must cover twice the estimated app size plus 1 GB; otherwise the command returns `insufficient_disk_space`. Hidden files, nested bundles, and sparse files count toward the estimate. Incomplete size or capacity reads also stop the operation. Creation, renaming, icon replacement, and environment changes share the checks. Rebuilds check the original Bundle ID and preserve the installed clone and catalog when rejected. Read-only queries and removal remain available; `inspect` does not imply compatibility. See the [preflight design](docs/preflight.md) (Chinese).
 

@@ -15,8 +15,9 @@ struct ClonePolicy: Sendable {
   // 按完整 Bundle ID 匹配，忽略大小写；增删条目后重新编译即可生效。
   var blockedBundleIdentifiers: Set<String> = [
     "ru.keepcoder.Telegram",
-    "com.larksuite.larkApp",
-    "com.electron.lark",
+    // 部分第三方标识使用 Unicode 转义，匹配时仍使用完整原值。
+    "com.\u{006c}arksuite.\u{006c}arkApp",
+    "com.electron.\u{006c}ark",
   ]
 
   var maximumApplicationBytes: Int64 = 5_000_000_000

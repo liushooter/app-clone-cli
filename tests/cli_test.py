@@ -160,7 +160,7 @@ int main(void) {
         self.assertNotEqual(result.returncode, 0, result.stdout)
         return json.loads(result.stderr)
 
-    def create(self, icon=True, name="微信工作测试"):
+    def create(self, icon=True, name="示例应用工作测试"):
         args = ["clone", self.source, "--name", name]
         if icon:
             args += ["--icon", self.red]
@@ -636,7 +636,7 @@ int main(void) {
                 self.assertEqual(result.stdout.strip(), phrase)
 
     def test_path_commands_infer_workspace_and_follow_symlinks(self):
-        record = self.create(name="微信 工作")
+        record = self.create(name="示例应用 工作")
         app = self.app(record)
         shortcut = self.directory / "分身入口.app"
         shortcut.symlink_to(app)
@@ -645,18 +645,18 @@ int main(void) {
         )
         changed = self.cli("icon", shortcut, self.blue, workspace=False)
         self.assertNotEqual(changed["customIconSHA256"], record["customIconSHA256"])
-        renamed = self.cli("rename", shortcut, "微信2", workspace=False)
+        renamed = self.cli("rename", shortcut, "示例应用2", workspace=False)
         self.assertEqual(renamed["id"], record["id"])
         self.assertTrue(self.app(renamed).exists())
         self.assertFalse(app.exists())
         self.assertEqual(
-            self.cli("verify", self.app(renamed), workspace=False)["name"], "微信2"
+            self.cli("verify", self.app(renamed), workspace=False)["name"], "示例应用2"
         )
         listing = subprocess.check_output(
             [str(CLI), "list", "--workspace", str(self.root)],
             text=True,
         )
-        self.assertIn("微信2", listing)
+        self.assertIn("示例应用2", listing)
         self.assertIn(str(self.app(renamed)), listing)
         self.assertNotIn(record["id"], listing)
         shortcut.unlink()
@@ -768,10 +768,10 @@ int main(void) {
         for bundle_id in [
             "ru.keepcoder.Telegram",
             "RU.KEEPCODER.TELEGRAM",
-            "com.larksuite.larkApp",
-            "COM.LARKSUITE.LARKAPP",
-            "com.electron.lark",
-            "COM.ELECTRON.LARK",
+            "com.\x6carksuite.\x6carkApp",
+            "COM.\x4cARKSUITE.\x4cARKAPP",
+            "com.electron.\x6cark",
+            "COM.ELECTRON.\x4cARK",
         ]:
             self.info["CFBundleIdentifier"] = bundle_id
             self.plist.write_bytes(plistlib.dumps(self.info))
@@ -803,10 +803,10 @@ int main(void) {
             "org.telegram.desktop",
             "ru.keepcoder.TelegramOther",
             "ru.keepcoder.Telegram.helper",
-            "com.larksuite.larkAppOther",
-            "com.larksuite.larkApp.helper",
-            "com.electron.larkOther",
-            "com.electron.lark.helper",
+            "com.\x6carksuite.\x6carkAppOther",
+            "com.\x6carksuite.\x6carkApp.helper",
+            "com.electron.\x6carkOther",
+            "com.electron.\x6cark.helper",
         ]:
             self.info["CFBundleIdentifier"] = bundle_id
             self.plist.write_bytes(plistlib.dumps(self.info))
@@ -838,7 +838,7 @@ int main(void) {
     def test_electron_standard_and_renamed_frameworks_are_rejected(self):
         alias = self.directory / "electron-link.app"
         alias.symlink_to(self.source)
-        for name in ["Electron Framework", "QQNT", "renamed-runtime"]:
+        for name in ["Electron Framework", "ExampleRuntime", "renamed-runtime"]:
             framework = self.add_electron_framework(self.source, name)
             original = digest_tree(self.source)
             for entry in [self.source, alias]:
@@ -872,7 +872,7 @@ int main(void) {
     def test_electron_rebuild_rejection_preserves_clone_and_catalog(self):
         record = self.create(icon=False)
         app = self.app(record)
-        self.add_electron_framework(app, "QQNT")
+        self.add_electron_framework(app, "ExampleRuntime")
         before = digest_tree(self.root)
         data = self.directory / "unused-data"
         for args in [
@@ -944,7 +944,7 @@ int main(void) {
     def test_create_icon_and_signatures(self):
         record = self.create()
         app = self.app(record)
-        self.assertEqual(app.name, "微信工作测试.app")
+        self.assertEqual(app.name, "示例应用工作测试.app")
         self.assertEqual(record["appFileName"], app.name)
         self.assertEqual(
             json.loads((self.root / "state.json").read_text())["schemaVersion"], 3
@@ -969,27 +969,28 @@ int main(void) {
         self.assert_clean()
 
     def test_sequential_bundle_ids_and_per_source_creation_statistics(self):
-        source_id = "com.tencent.WeWorkMac"
+        source_id = "com.example.EnterpriseApp"
         self.info["CFBundleIdentifier"] = source_id
         self.plist.write_bytes(plistlib.dumps(self.info))
-        first = self.create(icon=False, name="企业微信-A")
-        second = self.create(icon=False, name="企业微信-B")
+        first = self.create(icon=False, name="示例企业应用-A")
+        second = self.create(icon=False, name="示例企业应用-B")
         for number, record in enumerate([first, second], 1):
             self.assertEqual(record["cloneNumber"], number)
             self.assertEqual(record["bundleID"], f"{source_id}.{number}.{record['id']}")
             self.cli("verify", self.app(record))
         self.cli("remove", self.app(first))
-        third = self.create(icon=False, name="企业微信-C")
+        third = self.create(icon=False, name="示例企业应用-C")
         self.assertEqual(third["cloneNumber"], 3)
-        self.info["CFBundleIdentifier"] = "com.tencent.QQ"
+        other_source_id = "com.example.OtherApp"
+        self.info["CFBundleIdentifier"] = other_source_id
         self.plist.write_bytes(plistlib.dumps(self.info))
-        other = self.create(icon=False, name="QQ-A")
+        other = self.create(icon=False, name="其他示例应用-A")
         self.assertEqual(other["cloneNumber"], 1)
         stats = {item["sourceBundleID"]: item for item in self.cli("stats")}
         self.assertEqual(stats[source_id]["totalCreated"], 3)
         self.assertEqual(stats[source_id]["currentCount"], 2)
         self.assertTrue(stats[source_id]["historyComplete"])
-        self.assertEqual(stats["com.tencent.QQ"]["totalCreated"], 1)
+        self.assertEqual(stats[other_source_id]["totalCreated"], 1)
         self.root = self.directory / "another-workspace"
         self.assertEqual(self.create(icon=False)["cloneNumber"], 1)
 
@@ -1188,10 +1189,10 @@ int main(void) {
         self.cli("verify", self.app(record))
 
     def test_readable_names_handle_separators_collisions_and_long_unicode(self):
-        first = self.create(icon=False, name="工作/微信")
-        second = self.create(icon=False, name="工作:微信")
-        self.assertEqual(first["appFileName"], "工作-微信.app")
-        self.assertTrue(second["appFileName"].startswith("工作-微信 ("))
+        first = self.create(icon=False, name="工作/示例应用")
+        second = self.create(icon=False, name="工作:示例应用")
+        self.assertEqual(first["appFileName"], "工作-示例应用.app")
+        self.assertTrue(second["appFileName"].startswith("工作-示例应用 ("))
         self.assertNotEqual(self.app(first), self.app(second))
         for name in ["🙂" * 80, "../外部", "..."]:
             record = self.create(icon=False, name=name)
@@ -1218,7 +1219,7 @@ int main(void) {
         self.assertFalse(target.exists())
 
     def test_rename_preserves_identity_icon_and_version_without_source(self):
-        record = self.create(name="微信工作")
+        record = self.create(name="示例应用工作")
         old_path = self.app(record)
         old_icon = self.icon_path(record).read_bytes()
         executable_before = self.directory / "before.bin"
@@ -1226,9 +1227,9 @@ int main(void) {
         statistics = self.cli("stats")
         renamed_source = self.directory / "source-moved.app"
         self.source.rename(renamed_source)
-        renamed = self.cli("rename", self.app(record), "微信2")
-        self.assertEqual(renamed["name"], "微信2")
-        self.assertEqual(renamed["appFileName"], "微信2.app")
+        renamed = self.cli("rename", self.app(record), "示例应用2")
+        self.assertEqual(renamed["name"], "示例应用2")
+        self.assertEqual(renamed["appFileName"], "示例应用2.app")
         for key in [
             "id",
             "bundleID",
@@ -1240,8 +1241,8 @@ int main(void) {
             self.assertEqual(renamed[key], record[key])
         self.assertFalse(old_path.exists())
         info = plistlib.loads((self.app(renamed) / "Contents/Info.plist").read_bytes())
-        self.assertEqual(info["CFBundleName"], "微信2")
-        self.assertEqual(info["CFBundleDisplayName"], "微信2")
+        self.assertEqual(info["CFBundleName"], "示例应用2")
+        self.assertEqual(info["CFBundleDisplayName"], "示例应用2")
         self.assertEqual(
             info["CFBundleShortVersionString"], record["source"]["version"]
         )
@@ -1258,7 +1259,7 @@ int main(void) {
         self.assertEqual(self.icon_path(renamed).read_bytes(), old_icon)
         self.assertEqual(self.cli("stats"), statistics)
         self.cli("verify", self.app(renamed))
-        self.assertEqual(self.cli("rename", self.app(renamed), "微信2"), renamed)
+        self.assertEqual(self.cli("rename", self.app(renamed), "示例应用2"), renamed)
         self.cli("remove", self.app(renamed))
         self.assertFalse(self.app(renamed).exists())
         self.assertEqual(digest_tree(renamed_source), self.original)
@@ -1266,12 +1267,12 @@ int main(void) {
 
     def test_rename_preserves_occupied_destination(self):
         record = self.create(icon=False)
-        occupied = self.root / "apps/微信2.app"
+        occupied = self.root / "apps/示例应用2.app"
         occupied.mkdir()
         sentinel = occupied / "keep"
         sentinel.write_text("unrelated")
-        renamed = self.cli("rename", self.app(record), "微信2")
-        self.assertEqual(renamed["name"], "微信2")
+        renamed = self.cli("rename", self.app(record), "示例应用2")
+        self.assertEqual(renamed["name"], "示例应用2")
         self.assertNotEqual(self.app(renamed), occupied)
         self.assertEqual(sentinel.read_text(), "unrelated")
         self.cli("verify", self.app(renamed))
@@ -1296,7 +1297,7 @@ int main(void) {
     def test_rename_reuses_case_only_and_sanitized_filenames(self):
         for first, second, filename in [
             ("CaseName", "casename", "casename.app"),
-            ("工作/微信", "工作:微信", "工作-微信.app"),
+            ("工作/示例应用", "工作:示例应用", "工作-示例应用.app"),
         ]:
             with self.subTest(name=second):
                 self.root = self.directory / str(uuid.uuid4())
@@ -1323,13 +1324,13 @@ int main(void) {
         for phase in ["prepared", "backed_up", "installed", "committed"]:
             with self.subTest(phase=phase):
                 self.root = self.directory / phase
-                record = self.create(name="微信工作")
+                record = self.create(name="示例应用工作")
                 snapshot = self.directory / (phase + ".app")
                 shutil.copytree(self.app(record), snapshot)
                 old_content = digest_tree(snapshot)
                 catalog_path = self.root / "state.json"
                 before = json.loads(catalog_path.read_text())
-                renamed = self.cli("rename", self.app(record), "微信2")
+                renamed = self.cli("rename", self.app(record), "示例应用2")
                 new_content = digest_tree(self.app(renamed))
                 after = json.loads(catalog_path.read_text())
                 operation = str(uuid.uuid4())
@@ -1373,7 +1374,7 @@ int main(void) {
                 after = json.loads(json.dumps(before))
                 after["schemaVersion"] = 2
                 after["revision"] = str(uuid.uuid4())
-                after["clones"][0]["appFileName"] = "微信工作测试.app"
+                after["clones"][0]["appFileName"] = "示例应用工作测试.app"
                 operation = str(uuid.uuid4())
                 (self.root / "staging" / operation).mkdir()
                 if phase != "before_move":

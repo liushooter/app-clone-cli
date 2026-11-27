@@ -7,8 +7,8 @@
 先用 `clone` 创建分身，退出分身后执行：
 
 ```sh
-./build/app-clone env ~/Applications/app-clone/wechat-work.app \
-  --data-dir "$HOME/Library/Application Support/app-clone/data/wechat-work" \
+./build/app-clone env ~/Applications/app-clone/example-app-work.app \
+  --data-dir "$HOME/Library/Application Support/app-clone/data/example-app-work" \
   --proxy http://127.0.0.1:7890 \
   --locale zh_CN.UTF-8
 ```

@@ -46,16 +46,16 @@ tag 支持 `v0.1.0` 或 `v0.2.0-rc.1` 这样的格式，后者会标记为预发
 ## 使用
 
 ```sh
-./build/app-clone inspect /Applications/WeChat.app
-./build/app-clone clone /Applications/WeChat.app --name 微信工作
+./build/app-clone inspect /Applications/ExampleApp.app
+./build/app-clone clone /Applications/ExampleApp.app --name 示例应用工作
 ./build/app-clone list
 ./build/app-clone open
-./build/app-clone open ~/Applications/app-clone/微信工作.app
-./build/app-clone icon ~/Applications/app-clone/微信工作.app ~/Pictures/work.png
-./build/app-clone rename ~/Applications/app-clone/微信工作.app 微信2
-./build/app-clone verify ~/Applications/app-clone/微信2.app
+./build/app-clone open ~/Applications/app-clone/示例应用工作.app
+./build/app-clone icon ~/Applications/app-clone/示例应用工作.app ~/Pictures/work.png
+./build/app-clone rename ~/Applications/app-clone/示例应用工作.app 示例应用2
+./build/app-clone verify ~/Applications/app-clone/示例应用2.app
 ./build/app-clone stats
-./build/app-clone remove ~/Applications/app-clone/微信2.app
+./build/app-clone remove ~/Applications/app-clone/示例应用2.app
 ```
 
 | 命令 | 功能 |
@@ -85,14 +85,14 @@ tag 支持 `v0.1.0` 或 `v0.2.0-rc.1` 这样的格式，后者会标记为预发
 
 ```sh
 ./build/app-clone env --lang zh
-./build/app-clone env ~/Applications/app-clone/微信工作.app \
-  --data-dir "$HOME/Library/Application Support/app-clone/data/wechat-work" \
+./build/app-clone env ~/Applications/app-clone/示例应用工作.app \
+  --data-dir "$HOME/Library/Application Support/app-clone/data/example-app-work" \
   --proxy http://127.0.0.1:7890 \
   --locale zh_CN.UTF-8
 
 # 查看配置，或移除配置并保留用户数据。
-./build/app-clone env ~/Applications/app-clone/微信工作.app
-./build/app-clone env ~/Applications/app-clone/微信工作.app --reset
+./build/app-clone env ~/Applications/app-clone/示例应用工作.app
+./build/app-clone env ~/Applications/app-clone/示例应用工作.app --reset
 ```
 
 各选项可单独使用，只修改传入的项，保留其他配置。`--data-dir` 创建 `home`、`tmp` 子目录并设置分身的 HOME、TMPDIR；`--proxy` 设置 HTTP_PROXY、HTTPS_PROXY，仅支持 HTTP/HTTPS 地址；`--locale` 设置 LANG、LC_ALL，而 `--lang` 控制 CLI 输出语言。加 `--json` 返回分身记录，启用后包含 `environment` 字段。
@@ -100,8 +100,8 @@ tag 支持 `v0.1.0` 或 `v0.2.0-rc.1` 这样的格式，后者会标记为预发
 使用独立的 `--app-language` 为不同分身指定界面语言，可与 `--locale` 分开设置：
 
 ```sh
-./build/app-clone env ~/Applications/app-clone/微信工作.app --app-language zh-CN
-./build/app-clone env ~/Applications/app-clone/微信个人.app --app-language en
+./build/app-clone env ~/Applications/app-clone/示例应用工作.app --app-language zh-CN
+./build/app-clone env ~/Applications/app-clone/示例应用个人.app --app-language en
 ```
 
 动态库在每次启动时将 `AppleLanguages` 写入进程的临时参数域，不写入应用或系统的持久偏好。配置保存在 `environment.appLanguage`，下次启动继续生效，直到修改或 `--reset`。显式启动参数（如 `open -a <分身.app> --args -AppleLanguages '(ja)'`）优先。应用需自带对应翻译并遵循 macOS 语言偏好；初始化在 `main()` 前执行，其他动态库或 Objective-C 初始化代码提前缓存的语言不保证改变。
@@ -145,7 +145,7 @@ tag 支持 `v0.1.0` 或 `v0.2.0-rc.1` 这样的格式，后者会标记为预发
 
 `clone` / `create` 不支持克隆系统应用（例如 Maps、Finder、Safari）。创建前解析符号链接，检查真实路径是否位于 `/System` 或 `/Library/Apple/System`，以及应用目录或主程序是否带有 `restricted` 系统保护标记；命中时提示“不支持克隆系统应用”，JSON 错误码为 `unsupported_system_app`。拦截发生在创建工作空间和复制文件之前。`inspect` 仍可查看系统应用信息。仅有 `com.apple.*` Bundle ID 不会触发拦截。
 
-统一前置检查还拒绝 Telegram 原生 Mac 客户端（`ru.keepcoder.Telegram`）、Lark（`com.larksuite.larkApp`）和飞书（`com.electron.lark`）（均返回 `blocked_application`）、iPhone／iPad 及 iOS 模拟器应用（`unsupported_ios_app`）、Electron 框架应用（`unsupported_electron_app`，包含改名框架）。Electron 只检测并提示不支持，不实现克隆兼容。
+统一前置检查还拒绝 Telegram 原生 Mac 客户端（`ru.keepcoder.Telegram`）和禁止列表中的另外两款桌面客户端，均返回 `blocked_application`。前置检查还拒绝 iPhone／iPad 及 iOS 模拟器应用（`unsupported_ios_app`）和 Electron 框架应用（`unsupported_electron_app`，包含改名框架）。Electron 只检测并提示不支持，不实现克隆兼容。
 
 默认拒绝超过 5 GB（5,000,000,000 字节）的应用（`application_too_large`），并要求目标磁盘至少有“应用估算大小 × 2 + 1 GB”的可用空间（不足时报 `insufficient_disk_space`）。隐藏文件、嵌套应用和稀疏文件均计入大小，超过上限提前拒绝；无法完整读取大小或容量也会拒绝。创建、改名、换图标和修改环境配置共用检查；重建会核对原应用 ID，拒绝后保留已有副本和清单。只读查询和删除仍可用，`inspect` 不表示兼容。代码开关与执行顺序见[前置检查说明](docs/preflight.md)。
 

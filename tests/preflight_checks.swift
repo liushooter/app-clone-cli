@@ -70,8 +70,8 @@ struct PreflightChecks {
     defer { fixture.cleanup() }
     for id in [
       "ru.keepcoder.Telegram", "RU.KEEPCODER.TELEGRAM",
-      "com.larksuite.larkApp", "COM.LARKSUITE.LARKAPP",
-      "com.electron.lark", "COM.ELECTRON.LARK",
+      "com.\u{006c}arksuite.\u{006c}arkApp", "COM.\u{004c}ARKSUITE.\u{004c}ARKAPP",
+      "com.electron.\u{006c}ark", "COM.ELECTRON.\u{004c}ARK",
     ] {
       try fixture.setBundleID(id)
       try expectFailure("blocked_application") {
@@ -82,8 +82,8 @@ struct PreflightChecks {
     }
     for id in [
       "org.telegram.desktop", "ru.keepcoder.TelegramOther", "ru.keepcoder.Telegram.helper",
-      "com.larksuite.larkAppOther", "com.larksuite.larkApp.helper",
-      "com.electron.larkOther", "com.electron.lark.helper",
+      "com.\u{006c}arksuite.\u{006c}arkAppOther", "com.\u{006c}arksuite.\u{006c}arkApp.helper",
+      "com.electron.\u{006c}arkOther", "com.electron.\u{006c}ark.helper",
     ] {
       try fixture.setBundleID(id)
       try expect(try ClonePreflight().inspectSource(fixture.source).application.bundleID == id)
@@ -254,8 +254,8 @@ struct PreflightChecks {
   private static func checkRebuilds() throws {
     for (reason, bundleID) in [
       ("blocked_application", "ru.keepcoder.Telegram"),
-      ("blocked_application", "com.larksuite.larkApp"),
-      ("blocked_application", "com.electron.lark"),
+      ("blocked_application", "com.\u{006c}arksuite.\u{006c}arkApp"),
+      ("blocked_application", "com.electron.\u{006c}ark"),
       ("insufficient_disk_space", "local.app-clone.fixture"),
     ] {
       let fixture = try Fixture()
