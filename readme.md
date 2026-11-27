@@ -76,7 +76,7 @@ You can find your chip or processor in the Apple menu → About This Mac. Place 
 | `register` | Create application symlinks and register them with macOS |
 | `doctor` | Check required system tools |
 | `version` / `--version` | Print the CLI version |
-| `help` / `--help` | Show usage |
+| `help` / `--help` / `-h` | Show usage |
 
 Quit a clone before changing its icon, environment, or name, or removing it. Rename and icon replacement preserve the installed app version, clone identity, and environment configuration. There is no app update command.
 

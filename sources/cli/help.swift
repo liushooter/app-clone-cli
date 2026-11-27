@@ -4,6 +4,29 @@ enum CLIHelp {
   static var text: String { L10n.language == .zh ? zh : en }
   static var env: String { L10n.language == .zh ? envZH : envEN }
 
+  static var clone: String {
+    if L10n.language == .zh {
+      return """
+        用法：
+          app-clone clone <来源.app> --name <显示名称> [--icon <图片>]
+            [--workspace <目录>] [--lang zh|en] [--json]
+
+        --name 必填，指定分身的显示名称。
+        --icon 可选，支持 PNG、JPEG 和 ICNS。
+        create 是 clone 的别名。
+        """
+    }
+    return """
+      Usage:
+        app-clone clone <source.app> --name <display name> [--icon <image>]
+          [--workspace <directory>] [--lang zh|en] [--json]
+
+      --name sets the clone's display name and is required.
+      --icon accepts PNG, JPEG, and ICNS images.
+      create is an alias for clone.
+      """
+  }
+
   static let envZH = """
     用法：
       app-clone env <分身.app>

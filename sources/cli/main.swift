@@ -12,7 +12,7 @@ private struct Options {
 
   init(_ arguments: [String]) throws {
     let first = arguments.first ?? "help"
-    command = ["--version": "version", "create": "clone"][first] ?? first
+    command = ["--version": "version", "create": "clone", "-h": "help"][first] ?? first
     if command == "--help" || command == "help" { return }
     let specs: [String: (Int, Set<String>)] = [
       "doctor": (0, []), "inspect": (1, []), "list": (0, []), "stats": (0, []),
@@ -37,8 +37,9 @@ private struct Options {
         json = true
       } else if argument == "--reset", command == "env", !positionalOnly, !reset {
         reset = true
-      } else if argument == "--help", command == "env", !positionalOnly, !showHelp {
+      } else if !positionalOnly, argument == "-h" || argument == "--help" {
         showHelp = true
+        return
       } else if argument.hasPrefix("--"), !positionalOnly {
         let key = String(argument.dropFirst(2))
         guard spec.1.contains(key) || key == "workspace", values[key] == nil,
@@ -61,7 +62,7 @@ private struct Options {
     }
     guard
       positional.count == spec.0 || (command == "open" && positional.isEmpty)
-        || (showHelp && positional.count <= 1),
+        || showHelp,
       command != "clone" || values["name"] != nil
     else {
       throw CloneFailure("usage", L10n.text(.incompleteArguments, command))
@@ -144,8 +145,12 @@ struct AppCloneCLI {
         print(CLIHelp.text)
         return
       }
-      if options.command == "env", options.showHelp {
-        print(CLIHelp.env)
+      if options.showHelp {
+        switch options.command {
+        case "clone": print(CLIHelp.clone)
+        case "env": print(CLIHelp.env)
+        default: print(CLIHelp.text)
+        }
         return
       }
       if options.command == "version" {

@@ -476,6 +476,21 @@ int main(void) {
             timeout=45,
         )
 
+    def test_clone_help_flags(self):
+        for command in ("clone", "create"):
+            for flag in ("-h", "--help"):
+                for language, heading in (("zh", "用法："), ("en", "Usage:")):
+                    result = self.localized_cli(command, flag, "--lang", language)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(heading, result.stdout)
+                    self.assertIn("app-clone clone", result.stdout)
+                    self.assertIn("--name", result.stdout)
+                    self.assertIn("--icon", result.stdout)
+                    self.assertEqual(result.stderr, "")
+        literal = self.localized_cli("clone", "--", "-h", "--lang", "en")
+        self.assertNotEqual(literal.returncode, 0)
+        self.assertEqual(literal.stdout, "")
+
     def test_language_help_and_environment(self):
         for language, phrase, locale in [
             ("zh", "用法：", "en_US.UTF-8"),
@@ -485,6 +500,7 @@ int main(void) {
                 ["--lang", language, "help"],
                 ["help", "--lang", language],
                 ["--help", "--lang", language],
+                ["-h", "--lang", language],
                 ["--lang", language],
             ]:
                 result = self.localized_cli(*arguments, locale=locale)
